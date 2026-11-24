@@ -187,6 +187,67 @@ img {
   margin: 0 0 1.35em;
 }
 
+.article-body h2,
+.article-body h3 {
+  font-family: "Caudex", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.article-body h2 {
+  margin: 0 0 0.75em;
+  font-size: 1.6rem;
+}
+
+.article-body h3 {
+  margin: 1.8em 0 0.6em;
+  font-size: 1.25rem;
+}
+
+.article-body ul {
+  margin: 0 0 1.35em;
+  padding-left: 1.4em;
+}
+
+.article-body li {
+  margin-bottom: 0.4em;
+}
+
+.article-body code {
+  padding: 0.1em 0.3em;
+  background: var(--soft);
+  font-size: 0.92em;
+}
+
+.article-body pre {
+  margin: 0 0 1.35em;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.article-body pre code {
+  padding: 0;
+  background: none;
+}
+
+.article-body hr {
+  margin: 2.5em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Draft-only: marks where a graphic will go */
+.visual-placeholder {
+  margin: 0 0 1.35em;
+  padding: 28px 16px;
+  border: 1px dashed var(--muted);
+  color: var(--muted);
+  font-size: 0.9em;
+  text-align: center;
+}
+
 /* Mobile styles */
 @media (max-width: 720px) {
   .site-title {
