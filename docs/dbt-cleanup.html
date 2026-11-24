@@ -9,7 +9,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
   </head>
   <body>
     <header class="site-header">
@@ -92,9 +92,45 @@
             errors.
           </p>
 
-          <figure class="visual-placeholder">
-            Visual: animation of a complex DAG, rotating between the
-            branches/sub-branches each job runs, showing the overlap between them.
+          <figure class="post-figure dag-figure">
+            <svg class="dag" viewBox="0 0 670 255" role="img" aria-labelledby="dag-title dag-desc">
+              <title id="dag-title">Three dbt jobs with overlapping upstream models</title>
+              <desc id="dag-desc">
+                Three daily jobs each select one mart plus its upstream models.
+                stg_events is built by all three jobs, and stg_users and
+                int_user_activity by two, so the jobs collide on those tables.
+              </desc>
+              <g class="edges">
+                <path data-jobs="1 2 3" d="M150 35 C165 35 165 35 180 35"/>
+                <path data-jobs="1 2" d="M150 130 C165 130 165 130 180 130"/>
+                <path data-jobs="3" d="M150 225 C165 225 165 225 180 225"/>
+                <path data-jobs="1 2" d="M320 35 C340 35 330 82 350 82"/>
+                <path data-jobs="1 2" d="M320 130 C340 130 330 82 350 82"/>
+                <path data-jobs="3" d="M320 35 C340 35 330 177 350 177"/>
+                <path data-jobs="3" d="M320 225 C340 225 330 177 350 177"/>
+                <path data-jobs="1" d="M490 82 C510 82 500 35 520 35"/>
+                <path data-jobs="2" d="M490 82 C510 82 500 130 520 130"/>
+                <path data-jobs="2" d="M320 130 L520 130"/>
+                <path data-jobs="3" d="M490 177 C510 177 500 225 520 225"/>
+              </g>
+              <g class="nodes">
+                <g class="node source" data-jobs="1 2 3" transform="translate(10 20)"><rect width="140" height="30"/><text x="70" y="19">src.events</text></g>
+                <g class="node source" data-jobs="1 2" transform="translate(10 115)"><rect width="140" height="30"/><text x="70" y="19">src.users</text></g>
+                <g class="node source" data-jobs="3" transform="translate(10 210)"><rect width="140" height="30"/><text x="70" y="19">src.campaigns</text></g>
+                <g class="node" data-jobs="1 2 3" transform="translate(180 20)"><rect width="140" height="30"/><text x="70" y="19">stg_events</text></g>
+                <g class="node" data-jobs="1 2" transform="translate(180 115)"><rect width="140" height="30"/><text x="70" y="19">stg_users</text></g>
+                <g class="node" data-jobs="3" transform="translate(180 210)"><rect width="140" height="30"/><text x="70" y="19">stg_campaigns</text></g>
+                <g class="node" data-jobs="1 2" transform="translate(350 67)"><rect width="140" height="30"/><text x="70" y="19">int_user_activity</text></g>
+                <g class="node" data-jobs="3" transform="translate(350 162)"><rect width="140" height="30"/><text x="70" y="19">int_campaign_perf</text></g>
+                <g class="node" data-jobs="1" transform="translate(520 20)"><rect width="140" height="30"/><text x="70" y="19">mart_engagement</text></g>
+                <g class="node" data-jobs="2" transform="translate(520 115)"><rect width="140" height="30"/><text x="70" y="19">mart_retention</text></g>
+                <g class="node" data-jobs="3" transform="translate(520 210)"><rect width="140" height="30"/><text x="70" y="19">mart_campaigns</text></g>
+              </g>
+            </svg>
+            <figcaption>
+              <span class="dag-step" aria-live="polite">Three daily jobs, each selecting one mart and everything upstream of it.</span>
+              <span class="figure-note">Simplified, illustrative DAG. Dashed boxes are sources (read, not built).</span>
+            </figcaption>
           </figure>
 
           <p>
@@ -111,7 +147,69 @@
 
           <h3>Taking inventory</h3>
 
-          <figure class="visual-placeholder">Visual: CSV output example.</figure>
+          <figure class="post-figure">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>job</th>
+                    <th>schedule</th>
+                    <th>--select</th>
+                    <th>models</th>
+                    <th>last_run</th>
+                    <th>src_ready</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-merge">
+                    <td>daily_engagement</td>
+                    <td>0 6 * * *</td>
+                    <td>+mart_engagement</td>
+                    <td>4</td>
+                    <td>2026-11-22</td>
+                    <td>05:40</td>
+                  </tr>
+                  <tr class="row-merge">
+                    <td>daily_retention</td>
+                    <td>0 6 * * *</td>
+                    <td>+mart_retention</td>
+                    <td>4</td>
+                    <td>2026-11-22</td>
+                    <td>05:40</td>
+                  </tr>
+                  <tr class="row-merge">
+                    <td>daily_campaigns</td>
+                    <td>5 6 * * *</td>
+                    <td>+mart_campaigns</td>
+                    <td>4</td>
+                    <td>2026-11-22</td>
+                    <td>05:55</td>
+                  </tr>
+                  <tr class="row-stale">
+                    <td>weekly_backfill_q3</td>
+                    <td>0 2 * * 1</td>
+                    <td>int_campaign_perf</td>
+                    <td>1</td>
+                    <td>2025-09-29</td>
+                    <td>—</td>
+                  </tr>
+                  <tr class="row-stale">
+                    <td>adhoc_users_fix</td>
+                    <td>manual</td>
+                    <td>stg_users</td>
+                    <td>1</td>
+                    <td>2025-06-12</td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption>
+              <span class="key key-merge"></span> Same window, shared upstream models: merge candidates.
+              <span class="key key-stale"></span> No recent runs: deprecation candidates.
+              <span class="figure-note">Illustrative excerpt; names and values are made up.</span>
+            </figcaption>
+          </figure>
 
           <p>
             When researching potential solutions, I found documentation about
@@ -125,13 +223,13 @@
           </p>
 
           <ul>
-            <li>the current schedule (to understand the current timing)</li>
-            <li>commands run per job (to identify overlaps)</li>
-            <li>models run per job (to help consolidate jobs by domain)</li>
-            <li>last run date (to identify deprecated jobs)</li>
+            <li><strong>Schedule:</strong> to understand the current timing</li>
+            <li><strong>Commands per job:</strong> to identify overlaps</li>
+            <li><strong>Models per job:</strong> to help consolidate jobs by domain</li>
+            <li><strong>Last run date:</strong> to identify deprecated jobs</li>
             <li>
-              the external source tables’ freshness/historical refresh time (we
-              shouldn’t schedule our jobs before the external data is available)
+              <strong>Source freshness:</strong> when the external source tables
+              usually refresh, so we don’t schedule jobs before the data is available
             </li>
           </ul>
 
@@ -208,7 +306,34 @@
             configuration in our jobs.
           </p>
 
-          <figure class="visual-placeholder">Visual: example of a same-grain pair or deprecated model.</figure>
+          <figure class="post-figure">
+            <div class="code-pair">
+              <div>
+                <p class="code-label">models/intermediate/int_user_activity.sql</p>
+<pre><code>select
+  user_id,
+  event_date,
+  count(*) as events
+from {{ ref('stg_events') }}
+group by 1, 2</code></pre>
+              </div>
+              <div>
+                <p class="code-label">models/marts/user_activity_daily.sql</p>
+<pre><code>select
+  user_id,
+  date(event_ts) as activity_date,
+  count(*) as event_count
+from analytics.prod.stg_events  -- hardcoded
+group by 1, 2</code></pre>
+              </div>
+            </div>
+            <figcaption>
+              Two models at the same grain (one row per user per day), built
+              separately. The second also hardcodes its source table, so dbt
+              can’t see that it depends on <code>stg_events</code>.
+              <span class="figure-note">Illustrative example.</span>
+            </figcaption>
+          </figure>
 
           <h3>Taking inventory</h3>
 
@@ -224,7 +349,56 @@
             <li>When it was last queried in our warehouse</li>
           </ul>
 
-          <figure class="visual-placeholder">Visual: example sheet.</figure>
+          <figure class="post-figure">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>model</th>
+                    <th>grain</th>
+                    <th>last_built</th>
+                    <th>last_queried</th>
+                    <th>bucket</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>mart_engagement</td>
+                    <td>user × day</td>
+                    <td>2026-11-22</td>
+                    <td>2026-11-22</td>
+                    <td><span class="tag tag-active">active</span></td>
+                  </tr>
+                  <tr>
+                    <td>user_activity_daily</td>
+                    <td>user × day</td>
+                    <td>2026-11-22</td>
+                    <td>2026-07-03</td>
+                    <td><span class="tag tag-check">check consumers</span></td>
+                  </tr>
+                  <tr>
+                    <td>legacy_sends_snapshot</td>
+                    <td>send</td>
+                    <td>2026-04-02</td>
+                    <td>2026-11-18</td>
+                    <td><span class="tag tag-warn">warn users</span></td>
+                  </tr>
+                  <tr>
+                    <td>mart_campaigns_v1</td>
+                    <td>campaign × day</td>
+                    <td>2026-08-14</td>
+                    <td>2026-08-20</td>
+                    <td><span class="tag tag-drop">deprecate</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <figcaption>
+              One row per model. The bucket comes from comparing build and query
+              recency against a 60-day window.
+              <span class="figure-note">Illustrative excerpt; names and values are made up.</span>
+            </figcaption>
+          </figure>
 
           <h3>The decision</h3>
 
@@ -245,7 +419,21 @@
             <li><strong>Recent builds and recent queries:</strong> can be categorized as active.</li>
           </ul>
 
-          <figure class="visual-placeholder">Visual: possible 2x2 matrix.</figure>
+          <figure class="post-figure">
+            <div class="matrix" role="table" aria-label="Deprecation decision matrix">
+              <div class="matrix-corner" role="presentation"></div>
+              <div class="matrix-head" role="columnheader">Queried recently</div>
+              <div class="matrix-head" role="columnheader">Not queried in 60+ days</div>
+
+              <div class="matrix-head matrix-row-head" role="rowheader">Built recently</div>
+              <div class="matrix-cell tag-active" role="cell"><strong>Active</strong>Keep.</div>
+              <div class="matrix-cell tag-check" role="cell"><strong>Check with consumers</strong>Give a heads up before deprecating.</div>
+
+              <div class="matrix-head matrix-row-head" role="rowheader">Not built in 60+ days</div>
+              <div class="matrix-cell tag-warn" role="cell"><strong>Stale, still queried</strong>Tell users the data is stale.</div>
+              <div class="matrix-cell tag-drop" role="cell"><strong>Deprecate</strong>Highest-confidence candidates.</div>
+            </div>
+          </figure>
 
           <h3>Result</h3>
 
@@ -264,5 +452,39 @@
         </section>
       </article>
     </main>
+
+    <script>
+      (function () {
+        var fig = document.querySelector(".dag-figure");
+        if (!fig) return;
+        var parts = fig.querySelectorAll("[data-jobs]");
+        var label = fig.querySelector(".dag-step");
+        var steps = [
+          { job: "1", text: "06:00 · daily_engagement: dbt build --select +mart_engagement" },
+          { job: "2", text: "06:00 · daily_retention: dbt build --select +mart_retention" },
+          { job: "3", text: "06:05 · daily_campaigns: dbt build --select +mart_campaigns" },
+          { job: "all", text: "All three at once: stg_events is built by 3 jobs, stg_users and int_user_activity by 2. Those collide." }
+        ];
+
+        function show(i) {
+          var step = steps[i];
+          parts.forEach(function (el) {
+            var jobs = el.getAttribute("data-jobs").split(" ");
+            var on = step.job === "all" || jobs.indexOf(step.job) !== -1;
+            var clash = step.job === "all" && jobs.length > 1 && !el.classList.contains("source");
+            el.classList.toggle("on", on);
+            el.classList.toggle("clash", clash);
+          });
+          label.textContent = step.text;
+        }
+
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce) { show(3); return; }
+
+        var i = 0;
+        show(i);
+        setInterval(function () { i = (i + 1) % steps.length; show(i); }, 2600);
+      })();
+    </script>
   </body>
 </html>

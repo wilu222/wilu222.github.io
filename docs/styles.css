@@ -196,12 +196,16 @@ img {
 
 .article-body h2 {
   margin: 0 0 0.75em;
-  font-size: 1.6rem;
+  font-size: 1.85rem;
 }
 
 .article-body h3 {
   margin: 1.8em 0 0.6em;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
+}
+
+.article-body strong {
+  font-weight: 600;
 }
 
 .article-body ul {
@@ -238,14 +242,203 @@ img {
   border-top: 1px solid var(--line);
 }
 
-/* Draft-only: marks where a graphic will go */
-.visual-placeholder {
-  margin: 0 0 1.35em;
-  padding: 28px 16px;
-  border: 1px dashed var(--muted);
+/* Article figures */
+.post-figure {
+  margin: 0 0 1.6em;
+}
+
+.post-figure figcaption {
+  margin-top: 10px;
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.figure-note {
+  display: block;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* DAG animation */
+.dag {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.dag .edges path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  transition: stroke 0.3s ease;
+}
+
+.dag .edges path.on {
+  stroke: var(--accent-2);
+  stroke-width: 2;
+}
+
+.dag .node rect {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 1.2;
+  transition: fill 0.3s ease;
+}
+
+.dag .node text {
+  fill: var(--ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.dag .node.source rect {
+  stroke: var(--muted);
+  stroke-dasharray: 4 3;
+}
+
+.dag .node.source text {
+  fill: var(--muted);
+}
+
+.dag .node.on:not(.source) rect {
+  fill: var(--accent-2);
+}
+
+.dag .node.clash rect {
+  fill: #e4572e;
+}
+
+.dag .node.clash text {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.dag-step {
+  display: block;
+  min-height: 3em;
+  color: var(--ink);
+}
+
+/* Tables */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.data-table th,
+.data-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--accent);
+  text-align: left;
+}
+
+.data-table th {
+  background: var(--soft);
+  border-bottom-color: var(--line);
+  font-weight: 700;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.row-merge td:first-child {
+  box-shadow: inset 4px 0 0 var(--accent-2);
+}
+
+.row-stale td {
+  color: var(--muted);
+}
+
+.row-stale td:first-child {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+.key-merge { background: var(--accent-2); }
+.key-stale { background: var(--accent); margin-left: 10px; }
+
+/* Bucket colors (table tags + matrix) */
+.tag {
+  padding: 2px 6px;
+  font-size: 0.72rem;
+}
+
+.tag-active { background: #d8ecd6; }
+.tag-check  { background: #fbe9b7; }
+.tag-warn   { background: #f6d2bf; }
+.tag-drop   { background: #e4572e; color: #fff; }
+
+/* Code comparison */
+.code-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.code-pair pre {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.code-label {
+  margin: 0 0 6px !important;
+  color: var(--muted);
+  font-size: 0.72rem;
+  word-break: break-all;
+}
+
+/* 2x2 matrix */
+.matrix {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.7fr) 1fr 1fr;
+  gap: 6px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.matrix-head {
+  align-self: end;
+  padding: 4px 2px;
+  color: var(--muted);
+  font-size: 0.74rem;
   text-align: center;
+}
+
+.matrix-row-head {
+  align-self: center;
+  text-align: right;
+}
+
+.matrix-cell {
+  min-height: 92px;
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+
+.matrix-cell strong {
+  display: block;
+  margin-bottom: 4px;
 }
 
 /* Mobile styles */
@@ -285,5 +478,13 @@ img {
 
   .post-image-link img {
     aspect-ratio: 16 / 9;
+  }
+
+  .code-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .dag {
+    padding: 6px;
   }
 }
