@@ -34,7 +34,14 @@
         <div class="article-rule" aria-hidden="true"></div>
 
         <section class="article-body">
-          <p>When I joined my team, I inherited a 100+ model dbt project.</p>
+          <p>
+            I inherited a 109-model dbt project with overlapping jobs and dead
+            models. Using the dbt Admin and Discovery APIs, Python and the
+            warehouse information schema, I consolidated 15 daily jobs into 3,
+            which turned concurrency errors from a weekly occurrence into a
+            rarity, and archived 43 of the 109 models (39%), halving daily build
+            time and cost.
+          </p>
 
           <p>
             Before I joined, the team had recently migrated to dbt from an
@@ -76,7 +83,7 @@
 
           <h2>Part A: The jobs problem</h2>
 
-          <p>We had ~60 jobs in our project: ~15 were active, and 12 ran daily.</p>
+          <p>We had ~60 jobs in our project: 17 were active (15 daily, 1 hourly and 1 weekly).</p>
 
           <p>
             Each job was scoped to run just one model, folder, or a small set of
@@ -278,17 +285,14 @@
           <h3>Result</h3>
 
           <p>
-            After consolidation, we reduced our daily job count from 12 to 3, and
-            eliminated the concurrency issue. Our average weekly dbt error count
-            dropped significantly (~80%), saving the time we had been spending
-            each week debugging jobs.
+            After consolidation, we reduced our daily job count from 15 to 3, and eliminated the concurrency issue, saving the time we had been spending each week debugging jobs.
           </p>
 
           <hr>
 
           <h2>Part B: The models problem</h2>
 
-          <p>We had ~100 models in our project.</p>
+          <p>We had 109 models in our project.</p>
 
           <p>
             Some of the models were no longer used by downstream business
@@ -443,7 +447,7 @@ group by 1, 2</code></pre>
           <h3>Result</h3>
 
           <p>
-            We cut our dbt project from ~100 models down to ~60. By removing
+            We cut our dbt project from 109 models down to 66. By removing
             redundancies and deprecated models, we were able to simplify our
             repository and reduce the tech debt &amp; cognitive load required for
             future dbt work in the repository.
