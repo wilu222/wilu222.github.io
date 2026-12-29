@@ -248,6 +248,15 @@ img {
   border-top: 1px solid var(--line);
 }
 
+.article-body .post-note {
+  margin: 2.5em 0 0;
+  padding-top: 1em;
+  border-top: 1px solid var(--accent);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 /* Article figures */
 .post-figure {
   margin: 0 0 1.6em;
