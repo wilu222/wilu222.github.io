@@ -41,12 +41,12 @@
 
         <section class="article-body">
           <p>
-            I inherited a 109-model dbt project with overlapping jobs and dead
-            models. Using the dbt Admin and Discovery APIs, Python and the
-            warehouse information schema, I consolidated 15 daily jobs into 3,
-            which turned concurrency errors from a weekly occurrence into a
-            rarity, and archived 43 of the 109 models (39%), halving daily build
-            time and cost.
+            I inherited a 109-model dbt project with multiple overlapping jobs
+            and deprecated models. Using the dbt Admin and Discovery APIs,
+            Python, and the warehouse information schema, I consolidated 15 daily
+            jobs into 3, which turned concurrency errors from a weekly
+            occurrence into a rarity, and archived 43 of the 109 models (39%),
+            halving daily build time and cost.
           </p>
 
           <p>
@@ -89,7 +89,7 @@
 
           <h2>Part A: The jobs problem</h2>
 
-          <p>We had ~60 jobs in our project: 17 were active (15 daily, 1 hourly and 1 weekly).</p>
+          <p>We had ~60 jobs in our project: 17 were active (15 daily, 1 hourly, and 1 weekly).</p>
 
           <p>
             Each job was scoped to run just one model, folder, or a small set of
