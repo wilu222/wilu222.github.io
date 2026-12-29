@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://wilu222.github.io/dbt-cleanup">
     <meta property="og:image" content="https://wilu222.github.io/assets/dbt-cleanup/cover.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,44 +105,11 @@
             errors.
           </p>
 
-          <figure class="post-figure dag-figure">
-            <svg class="dag" viewBox="0 0 670 255" role="img" aria-labelledby="dag-title dag-desc">
-              <title id="dag-title">Three dbt jobs with overlapping upstream models</title>
-              <desc id="dag-desc">
-                Three daily jobs each select one mart plus its upstream models.
-                stg_events is built by all three jobs, and stg_users and
-                int_user_activity by two, so the jobs collide on those tables.
-              </desc>
-              <g class="edges">
-                <path data-jobs="1 2 3" d="M150 35 C165 35 165 35 180 35"/>
-                <path data-jobs="1 2" d="M150 130 C165 130 165 130 180 130"/>
-                <path data-jobs="3" d="M150 225 C165 225 165 225 180 225"/>
-                <path data-jobs="1 2" d="M320 35 C340 35 330 82 350 82"/>
-                <path data-jobs="1 2" d="M320 130 C340 130 330 82 350 82"/>
-                <path data-jobs="3" d="M320 35 C340 35 330 177 350 177"/>
-                <path data-jobs="3" d="M320 225 C340 225 330 177 350 177"/>
-                <path data-jobs="1" d="M490 82 C510 82 500 35 520 35"/>
-                <path data-jobs="2" d="M490 82 C510 82 500 130 520 130"/>
-                <path data-jobs="2" d="M320 130 L520 130"/>
-                <path data-jobs="3" d="M490 177 C510 177 500 225 520 225"/>
-              </g>
-              <g class="nodes">
-                <g class="node source" data-jobs="1 2 3" transform="translate(10 20)"><rect width="140" height="30"/><text x="70" y="19">src.events</text></g>
-                <g class="node source" data-jobs="1 2" transform="translate(10 115)"><rect width="140" height="30"/><text x="70" y="19">src.users</text></g>
-                <g class="node source" data-jobs="3" transform="translate(10 210)"><rect width="140" height="30"/><text x="70" y="19">src.campaigns</text></g>
-                <g class="node" data-jobs="1 2 3" transform="translate(180 20)"><rect width="140" height="30"/><text x="70" y="19">stg_events</text></g>
-                <g class="node" data-jobs="1 2" transform="translate(180 115)"><rect width="140" height="30"/><text x="70" y="19">stg_users</text></g>
-                <g class="node" data-jobs="3" transform="translate(180 210)"><rect width="140" height="30"/><text x="70" y="19">stg_campaigns</text></g>
-                <g class="node" data-jobs="1 2" transform="translate(350 67)"><rect width="140" height="30"/><text x="70" y="19">int_user_activity</text></g>
-                <g class="node" data-jobs="3" transform="translate(350 162)"><rect width="140" height="30"/><text x="70" y="19">int_campaign_perf</text></g>
-                <g class="node" data-jobs="1" transform="translate(520 20)"><rect width="140" height="30"/><text x="70" y="19">mart_engagement</text></g>
-                <g class="node" data-jobs="2" transform="translate(520 115)"><rect width="140" height="30"/><text x="70" y="19">mart_retention</text></g>
-                <g class="node" data-jobs="3" transform="translate(520 210)"><rect width="140" height="30"/><text x="70" y="19">mart_campaigns</text></g>
-              </g>
-            </svg>
+          <figure class="post-figure job-timeline">
+            <div class="timeline-stage"><noscript>Three separate jobs build some of the same tables at the same time. Merged into one job, each table is built once.</noscript></div>
             <figcaption>
-              <span class="dag-step" aria-live="polite">Three daily jobs, each selecting one mart and everything upstream of it.</span>
-              <span class="figure-note">Simplified, illustrative DAG. Dashed boxes are sources (read, not built).</span>
+              <span class="timeline-bar"><button type="button" hidden>Pause</button><span class="timeline-say"></span></span>
+              <span class="figure-note">Simplified, illustrative jobs and timings.</span>
             </figcaption>
           </figure>
 
@@ -477,35 +444,139 @@ group by 1, 2</code></pre>
 
     <script>
       (function () {
-        var fig = document.querySelector(".dag-figure");
+        var fig = document.querySelector(".job-timeline");
         if (!fig) return;
-        var parts = fig.querySelectorAll("[data-jobs]");
-        var label = fig.querySelector(".dag-step");
-        var steps = [
-          { job: "1", text: "06:00 · daily_engagement: dbt build --select +mart_engagement" },
-          { job: "2", text: "06:00 · daily_retention: dbt build --select +mart_retention" },
-          { job: "3", text: "06:05 · daily_campaigns: dbt build --select +mart_campaigns" },
-          { job: "all", text: "All three at once: stg_events is built by 3 jobs, stg_users and int_user_activity by 2. Those collide." }
-        ];
+        var stage = fig.querySelector(".timeline-stage");
+        var say = fig.querySelector(".timeline-say");
+        var button = fig.querySelector("button");
 
-        function show(i) {
-          var step = steps[i];
-          parts.forEach(function (el) {
-            var jobs = el.getAttribute("data-jobs").split(" ");
-            var on = step.job === "all" || jobs.indexOf(step.job) !== -1;
-            var clash = step.job === "all" && jobs.length > 1 && !el.classList.contains("source");
-            el.classList.toggle("on", on);
-            el.classList.toggle("clash", clash);
+        // Illustrative builds: job, table, start and end (minutes after 06:00),
+        // lane within the job, then start, end and lane once the jobs are merged.
+        var builds = [
+          [0, "stg_events", 0, 7, 0, 0, 7, 0],
+          [0, "stg_users", 0, 3, 1, 0, 3, 1],
+          [0, "int_user_activity", 7, 11, 0, 7, 11, 1],
+          [0, "mart_engagement", 11, 14, 0, 11, 14, 0],
+          [1, "stg_events", 0, 7, 0, 0, 7, 0],
+          [1, "stg_users", 0, 3, 1, 0, 3, 1],
+          [1, "int_user_activity", 7, 11, 0, 7, 11, 1],
+          [1, "mart_retention", 11, 14, 0, 11, 14, 1],
+          [2, "stg_events", 5, 12, 0, 0, 7, 0],
+          [2, "stg_campaigns", 5, 8, 1, 0, 3, 2],
+          [2, "int_campaign_perf", 12, 16, 0, 7, 11, 2],
+          [2, "mart_campaigns", 16, 19, 0, 11, 14, 2]
+        ].map(function (b) {
+          return { job: b[0], name: b[1], start: b[2], end: b[3], lane: b[4], start2: b[5], end2: b[6], lane2: b[7] };
+        });
+        var names = [];
+        builds.forEach(function (b, i) {
+          b.row = i % 4;
+          if (names.indexOf(b.name) < 0) names.push(b.name);
+          var others = builds.filter(function (o) {
+            return o !== b && o.name === b.name && o.start < b.end && b.start < o.end;
           });
-          label.textContent = step.text;
+          b.clash = others.length > 0;
+          b.clashStart = Math.min.apply(0, others.map(function (o) { return Math.max(o.start, b.start); }));
+          b.clashEnd = Math.max.apply(0, others.map(function (o) { return Math.min(o.end, b.end); }));
+        });
+        // Merged row order on phones follows build order.
+        names.sort(function (a, b) {
+          var x = builds.filter(function (o) { return o.name === a; })[0];
+          var y = builds.filter(function (o) { return o.name === b; })[0];
+          return x.start2 - y.start2 || x.lane2 - y.lane2;
+        });
+
+        var SWEEP = 8, MERGE = 9.6, LOOP = 15, STILL = 9;
+
+        function mix(a, b, k) { return a + (b - a) * k; }
+        function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+        function clock(m) { m = Math.floor(m); return "06:" + (m < 10 ? "0" : "") + m; }
+        function rect(cls, x, y, w, h, opacity) {
+          return '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + h + '" opacity="' + (opacity == null ? 1 : opacity) + '"/>';
+        }
+        function text(cls, x, y, s, opacity) {
+          return '<text class="' + cls + '" x="' + x + '" y="' + y + '" opacity="' + (opacity == null ? 1 : opacity) + '">' + s + '</text>';
+        }
+        function line(cls, x, h) {
+          return '<line class="' + cls + '" x1="' + x + '" x2="' + x + '" y1="4" y2="' + h + '"/>';
         }
 
-        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (reduce) { show(3); return; }
+        function draw(t) {
+          // Phones get one row per table with its name on the left, so nothing scrolls.
+          var small = stage.clientWidth < 560;
+          var width = small ? 366 : 670, left = small ? 122 : 12, scale = small ? 12.5 : 34;
+          var bottom = small ? 330 : 236, tall = small ? 18 : 22;
+          var now = Math.min(19, t / SWEEP * 19), done = t >= SWEEP;
+          var k = ease((t - MERGE) / 1.6), out = "", bands = "", boxes = "";
+          var x = function (m) { return left + m * scale; };
 
-        var i = 0;
-        show(i);
-        setInterval(function () { i = (i + 1) % steps.length; show(i); }, 2600);
+          for (var m = 0; m <= 18; m += small ? 6 : 3) {
+            out += line("tl-grid", x(m), bottom) + (small && m === 18 ? "" : text("tl-small", x(m) + 3, bottom + 14, clock(m)));
+          }
+          for (var j = 0; j < 3; j++) out += text("tl-job", small ? 8 : 12, small ? 18 + j * 108 : 17 + j * 78, "job " + (j + 1), 1 - k);
+          out += text("tl-job", small ? 8 : 12, small ? 18 : 47, "one combined job", k);
+
+          builds.forEach(function (b, i) {
+            var repeat = builds.slice(0, i).some(function (o) { return o.name === b.name; });
+            var y = small
+              ? mix(26 + b.job * 108 + b.row * 20, 28 + names.indexOf(b.name) * 24, k)
+              : mix(24 + b.job * 78 + b.lane * 25, 58 + b.lane2 * 34, k);
+            var start = mix(b.start, b.start2, k), end = mix(b.end, b.end2, k);
+            var seen = done ? end : Math.min(end, now);
+            if (small) boxes += text("tl-name", 8, y + 13, b.name, repeat ? 1 - k : 1);
+            if (seen <= start || (repeat && k >= 1)) return;
+            boxes += rect("tl-box", x(start) + 1, y, (seen - start) * scale - 2, tall);
+            var clashing = b.clash && now > b.clashStart;
+            if (clashing) {
+              boxes += rect("tl-box tl-clash", x(b.clashStart + start - b.start) + 1, y, (Math.min(now, b.clashEnd) - b.clashStart) * scale - 2, tall, 1 - k);
+            }
+            if (small) return;
+            var room = b.name.length * 6.1, tx = x(start) + 5;
+            // If the red part is too short for the name, start the name after it.
+            if (clashing && (b.clashEnd - b.clashStart) * scale < room + 8) tx = mix(x(b.clashEnd) + 6, tx, k);
+            if (x(seen) - tx > room) boxes += text("tl-label", tx, y + 15, b.name);
+          });
+
+          if (!small) names.forEach(function (n) {
+            var hit = builds.filter(function (b) { return b.name === n && b.clash; });
+            if (hit.length < 2) return;
+            var first = hit[0], last = hit[hit.length - 1];
+            var from = Math.max(first.start, last.start), to = Math.min(first.end, last.end);
+            if (now <= from) return;
+            var top = 24 + first.job * 78 + first.lane * 25;
+            bands += rect("tl-clash", x(from) + 1, top, (Math.min(now, to) - from) * scale - 2, (last.job - first.job) * 78 + 22, 0.22 * (1 - k));
+          });
+
+          out += bands + boxes;
+          if (!done) out += line("tl-now", x(now), bottom);
+          stage.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + (bottom + 22) + '" role="img" aria-label="Timeline: three separate jobs build some of the same tables at the same time, then merge into one job that builds each table once.">' + out + '</svg>';
+
+          var red = "Red highlights show a table being built more than once at the same time.";
+          var words = k >= 1 ? "After: one job, 8 builds, no collisions. dbt works out the order from the graph."
+            : done ? "Before: three jobs, 12 builds. " + red
+            : clock(now) + " · Three separate jobs. " + red;
+          if (say.textContent !== words) say.textContent = words;
+        }
+
+        var playing = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        var t = playing ? 0 : STILL, last = 0, visible = true;
+        function label() { button.textContent = playing ? "Pause" : "Play"; }
+        button.hidden = false;
+        button.onclick = function () { playing = !playing; label(); };
+        window.addEventListener("resize", function () { draw(t); });
+        if (window.IntersectionObserver) {
+          new IntersectionObserver(function (e) { visible = e[e.length - 1].isIntersecting; }).observe(fig);
+        }
+        label();
+        draw(t);
+        requestAnimationFrame(function tick(now) {
+          if (playing && visible && last) {
+            t = (t + Math.min(0.1, (now - last) / 1000)) % LOOP;
+            draw(t);
+          }
+          last = now;
+          requestAnimationFrame(tick);
+        });
       })();
     </script>
   </body>
