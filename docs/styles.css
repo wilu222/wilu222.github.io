@@ -204,6 +204,11 @@ img {
   font-size: 1.45rem;
 }
 
+.article-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .article-body strong {
   font-weight: 600;
 }
