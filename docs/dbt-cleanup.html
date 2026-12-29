@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>How I Cut Our dbt Build Time and Cost in Half (with AI Assistance) | wilu222</title>
-    <meta name="description" content="How I used the dbt APIs, Python, and our warehouse information schema to consolidate jobs and deprecate redundant models in an inherited 109-model dbt project.">
+    <meta name="description" content="How I used the dbt APIs, Python, and our warehouse information schema to consolidate jobs and deprecate redundant models in an inherited 100+ model dbt project.">
     <meta property="og:type" content="article">
     <meta property="og:title" content="How I Cut Our dbt Build Time and Cost in Half (with AI Assistance)">
-    <meta property="og:description" content="How I used the dbt APIs, Python, and our warehouse information schema to consolidate jobs and deprecate redundant models in an inherited 109-model dbt project.">
+    <meta property="og:description" content="How I used the dbt APIs, Python, and our warehouse information schema to consolidate jobs and deprecate redundant models in an inherited 100+ model dbt project.">
     <meta property="og:url" content="https://wilu222.github.io/dbt-cleanup">
     <meta property="og:image" content="https://wilu222.github.io/assets/dbt-cleanup/cover.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -41,12 +41,12 @@
 
         <section class="article-body">
           <p>
-            I inherited a 109-model dbt project with multiple overlapping jobs
+            I inherited a 100+ model dbt project with multiple overlapping jobs
             and deprecated models. Using the dbt Admin and Discovery APIs,
-            Python, and the warehouse information schema, I consolidated 15 daily
-            jobs into 3, which turned concurrency errors from a weekly
-            occurrence into a rarity, and archived 43 of the 109 models (39%),
-            halving daily build time and cost.
+            Python, and the warehouse information schema, I consolidated ~15
+            daily jobs into 3, which turned concurrency errors from a weekly
+            occurrence into a rarity, and archived ~40% of the models, cutting
+            daily build time and cost by about half.
           </p>
 
           <p>
@@ -89,7 +89,7 @@
 
           <h2>Part A: The jobs problem</h2>
 
-          <p>We had ~60 jobs in our project: 17 were active (15 daily, 1 hourly, and 1 weekly).</p>
+          <p>We had ~60 jobs in our project: ~17 were active (~15 daily, 1 hourly, and 1 weekly).</p>
 
           <p>
             Each job was scoped to run just one model, folder, or a small set of
@@ -296,14 +296,16 @@
           <h3>Result</h3>
 
           <p>
-            After consolidation, we reduced our daily job count from 15 to 3, and eliminated the concurrency issue, saving the time we had been spending each week debugging jobs.
+            After consolidation, we reduced our daily job count from ~15 to 3,
+            and eliminated the concurrency issue, saving the time we had been
+            spending each week debugging jobs.
           </p>
 
           <hr>
 
           <h2>Part B: The models problem</h2>
 
-          <p>We had 109 models in our project.</p>
+          <p>We had 100+ models in our project.</p>
 
           <p>
             Some of the models were no longer used by downstream business
@@ -458,10 +460,10 @@ group by 1, 2</code></pre>
           <h3>Result</h3>
 
           <p>
-            We cut our dbt project from 109 models down to 66. By removing
-            redundancies and deprecated models, we were able to simplify our
-            repository and reduce the tech debt &amp; cognitive load required for
-            future dbt work in the repository.
+            We cut our dbt project by ~40%, from 100+ models down to ~65. By
+            removing redundancies and deprecated models, we were able to
+            simplify our repository and reduce the tech debt &amp; cognitive
+            load required for future dbt work in the repository.
           </p>
 
           <p>
