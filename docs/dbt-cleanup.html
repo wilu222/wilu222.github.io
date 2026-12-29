@@ -11,7 +11,7 @@
     <meta property="og:url" content="https://wilu222.github.io/dbt-cleanup">
     <meta property="og:image" content="https://wilu222.github.io/assets/dbt-cleanup/cover.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css?v=9">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,6 +127,28 @@
 
           <h3>Taking inventory</h3>
 
+          <p>
+            When researching potential solutions, I found documentation about
+            the dbt Admin API, which can be used to access metadata about dbt
+            Cloud jobs.
+          </p>
+
+          <p>
+            I promptly started working on a Python script to return a .csv
+            output containing information about each job, including:
+          </p>
+
+          <ul>
+            <li><strong>Schedule:</strong> to understand the current timing</li>
+            <li><strong>Commands per job:</strong> to identify overlaps</li>
+            <li><strong>Models per job:</strong> to help consolidate jobs by domain</li>
+            <li><strong>Last run date:</strong> to identify deprecated jobs</li>
+            <li>
+              <strong>Source freshness:</strong> when the external source tables
+              usually refresh, so we don’t schedule jobs before the data is available
+            </li>
+          </ul>
+
           <figure class="post-figure">
             <div class="table-scroll">
               <table class="data-table">
@@ -190,28 +212,6 @@
               <span class="figure-note">Illustrative excerpt; names and values are made up.</span>
             </figcaption>
           </figure>
-
-          <p>
-            When researching potential solutions, I found documentation about
-            the dbt Admin API, which can be used to access metadata about dbt
-            Cloud jobs.
-          </p>
-
-          <p>
-            I promptly started working on a Python script to return a .csv
-            output containing information about each job, including:
-          </p>
-
-          <ul>
-            <li><strong>Schedule:</strong> to understand the current timing</li>
-            <li><strong>Commands per job:</strong> to identify overlaps</li>
-            <li><strong>Models per job:</strong> to help consolidate jobs by domain</li>
-            <li><strong>Last run date:</strong> to identify deprecated jobs</li>
-            <li>
-              <strong>Source freshness:</strong> when the external source tables
-              usually refresh, so we don’t schedule jobs before the data is available
-            </li>
-          </ul>
 
           <p>
             This was also around the time that Claude Opus 4.5 was released, and

@@ -352,7 +352,7 @@ img {
 }
 
 .row-merge td:first-child {
-  box-shadow: inset 4px 0 0 var(--accent-2);
+  box-shadow: inset 4px 0 0 var(--accent-3);
 }
 
 .row-stale td {
@@ -360,7 +360,7 @@ img {
 }
 
 .row-stale td:first-child {
-  box-shadow: inset 4px 0 0 var(--accent-3);
+  box-shadow: inset 4px 0 0 var(--accent);
 }
 
 .key {
@@ -371,8 +371,8 @@ img {
   vertical-align: -1px;
 }
 
-.key-merge { background: var(--accent-2); }
-.key-stale { background: var(--accent-3); margin-left: 10px; }
+.key-merge { background: var(--accent-3); }
+.key-stale { background: var(--accent); margin-left: 10px; }
 
 /* Bucket colors (table tags + matrix) */
 .tag {
