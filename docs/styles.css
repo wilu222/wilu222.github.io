@@ -275,6 +275,44 @@ img {
   font-style: italic;
 }
 
+/* Before/after results */
+.results {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 0.78rem;
+  line-height: 22px;
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: 11em 1fr;
+  column-gap: 16px;
+  row-gap: 3px;
+}
+
+.result-label {
+  grid-row: span 2;
+  font-weight: 600;
+}
+
+.result-bar {
+  grid-column: 2;
+  width: var(--w);
+  height: 22px;
+  background: var(--accent);
+  white-space: nowrap;
+}
+
+.result-bar span { padding-left: 8px; }
+
+.result-after {
+  background: var(--accent-2);
+  color: #fff;
+}
+
 /* Job timeline animation */
 .timeline-stage {
   background: #fff;
@@ -439,6 +477,18 @@ img {
 
 /* Mobile styles */
 @media (max-width: 720px) {
+  .result-row {
+    grid-template-columns: 1fr;
+  }
+
+  .result-label {
+    grid-row: auto;
+  }
+
+  .result-bar {
+    grid-column: 1;
+  }
+
   .site-title {
     padding-block: 26px 24px;
   }
