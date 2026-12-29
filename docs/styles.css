@@ -105,7 +105,7 @@ img {
 
 .post-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px;
+  grid-template-columns: minmax(0, 1fr) 200px;
   gap: 24px;
   align-items: center;
   padding: 28px 0;
@@ -132,7 +132,7 @@ img {
 
 .post-image-link img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
@@ -168,7 +168,7 @@ img {
 
 .article-photo img {
   width: 100%;
-  aspect-ratio: 16 / 8;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
@@ -474,10 +474,6 @@ img {
   .post-copy {
     grid-row: 2;
     padding-inline: 16px;
-  }
-
-  .post-image-link img {
-    aspect-ratio: 16 / 9;
   }
 
   .code-pair {
